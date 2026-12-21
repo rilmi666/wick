@@ -2,13 +2,15 @@
  * Vercel Serverless API: /api/scan
  * Scan koin Binance USD-M Futures (1m) untuk wick outlier di luar Bollinger Bands.
  *
- * Environment Variables di Vercel (opsional, tapi disarankan untuk Telegram & keamanan):
+ * Environment Variables di Vercel:
  * - TELEGRAM_BOT_TOKEN : Token bot dari @BotFather
  * - TELEGRAM_CHAT_ID   : Chat ID penerima alert
  * - CRON_SECRET        : Password rahasia untuk endpoint notify=1 (dipanggil cron)
+ * - APP_URL            : (Opsional) URL aplikasi chart kamu (default: https://w666.vercel.app)
  */
 
 const FAPI_BASE = "https://fapi.binance.com";
+const DEFAULT_APP_URL = "https://w666.vercel.app";
 
 function parseBool(val, fallback) {
   if (val === undefined || val === null || val === "") return fallback;
@@ -32,14 +34,6 @@ function calcBollinger(closes, period, stdMult) {
     lowerBb: sma - stdMult * std,
     upperBb: sma + stdMult * std,
   };
-}
-
-function fmtPrice(p) {
-  if (!Number.isFinite(p)) return "-";
-  if (p >= 1000) return p.toFixed(2);
-  if (p >= 10) return p.toFixed(4);
-  if (p >= 1) return p.toFixed(5);
-  return p.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
 }
 
 function formatWibTime(ms) {
@@ -79,44 +73,34 @@ async function sendTelegram(botToken, chatId, html) {
   return res.ok;
 }
 
-function formatAlertHtml(hit, cfg) {
-  const w2b = hit.wickToBody === null ? "inf" : `${hit.wickToBody.toFixed(2)}x`;
-  const url = `https://www.binance.com/en/futures/${hit.symbol}`;
+function formatAlertHtml(hit, _cfg, appUrl) {
+  const coin = hit.symbol.replace(/USDT$/i, "");
+  const shortTime = hit.openTime.slice(0, 5);
+  const vol = Math.round(hit.quoteVol).toLocaleString("en-US");
+  const cleanAppUrl = (appUrl || DEFAULT_APP_URL).replace(/\/+$/, "");
 
   if (hit.direction === "DOWN") {
     return [
-      `🚨 <b>WICK BAWAH (LONG) 1m: #${hit.symbol}</b>`,
-      `🕒 Candle: ${hit.openTime} WIB`,
-      `📉 Drop (Open → Low): <b>-${hit.movePct.toFixed(2)}%</b>`,
-      `📊 Z-Score Low: <b>${hit.zScore.toFixed(2)}</b> (BB ${cfg.bbPeriod}, ${cfg.bbStd})`,
-      `📏 Di bawah Lower BB: <b>-${hit.outsideBbPct.toFixed(2)}%</b>`,
-      `🔁 Bounce dari Low: <b>+${hit.rejectPct.toFixed(2)}%</b> | Wick/Body: ${w2b}`,
+      `🚀 🟢⬇️ 1m: <b>${coin}</b>`,
+      `🕒 ${shortTime}`,
+      `📉 Drop : <b>-${hit.movePct.toFixed(2)}%</b>`,
+      `📊 Z-Score : <b>${hit.zScore.toFixed(2)}</b>`,
+      `📏 BB: <b>-${hit.outsideBbPct.toFixed(2)}%</b>`,
+      `Vol 1m: $${vol}`,
       ``,
-      `• Low: <code>${fmtPrice(hit.extreme)}</code>`,
-      `• Now: <code>${fmtPrice(hit.close)}</code>`,
-      `• Lower BB: <code>${fmtPrice(hit.band)}</code>`,
-      `• SMA${cfg.bbPeriod}: <code>${fmtPrice(hit.sma)}</code>`,
-      `• Vol 1m: $${Math.round(hit.quoteVol).toLocaleString("en-US")}`,
-      ``,
-      `<a href="${url}">Buka ${hit.symbol} di Binance Futures</a>`,
+      `<a href="${cleanAppUrl}">Buka ${coin} di web</a>`,
     ].join("\n");
   }
 
   return [
-    `🚀 <b>WICK ATAS (SHORT) 1m: #${hit.symbol}</b>`,
-    `🕒 Candle: ${hit.openTime} WIB`,
-    `📈 Pump (Open → High): <b>+${hit.movePct.toFixed(2)}%</b>`,
-    `📊 Z-Score High: <b>+${hit.zScore.toFixed(2)}</b> (BB ${cfg.bbPeriod}, ${cfg.bbStd})`,
-    `📏 Di atas Upper BB: <b>+${hit.outsideBbPct.toFixed(2)}%</b>`,
-    `🔁 Reject dari High: <b>-${hit.rejectPct.toFixed(2)}%</b> | Wick/Body: ${w2b}`,
+    `🚀 🔺 1m: <b>${coin}</b>`,
+    `🕒 ${shortTime}`,
+    `📈 Pump : <b>+${hit.movePct.toFixed(2)}%</b>`,
+    `📊 Z-Score : <b>+${hit.zScore.toFixed(2)}</b>`,
+    `📏 BB: <b>+${hit.outsideBbPct.toFixed(2)}%</b>`,
+    `Vol 1m: $${vol}`,
     ``,
-    `• High: <code>${fmtPrice(hit.extreme)}</code>`,
-    `• Now: <code>${fmtPrice(hit.close)}</code>`,
-    `• Upper BB: <code>${fmtPrice(hit.band)}</code>`,
-    `• SMA${cfg.bbPeriod}: <code>${fmtPrice(hit.sma)}</code>`,
-    `• Vol 1m: $${Math.round(hit.quoteVol).toLocaleString("en-US")}`,
-    ``,
-    `<a href="${url}">Buka ${hit.symbol} di Binance Futures</a>`,
+    `<a href="${cleanAppUrl}">Buka ${coin} di web</a>`,
   ].join("\n");
 }
 
@@ -206,20 +190,21 @@ function evaluateSymbol(symbol, klines, cfg) {
     }
   }
 
-  // Pilih sisi yang paling ekstrem untuk daftar Radar
-  const useDown = Math.abs(zLow) >= Math.abs(zHigh);
+  // Perbaikan arah Radar: cocokkan dengan tanda Z-Score yang paling ekstrem
+  const useUp = Math.abs(zHigh) >= Math.abs(zLow) ? zHigh >= 0 : zLow >= 0;
+  const chosenZ = Math.abs(zHigh) >= Math.abs(zLow) ? zHigh : zLow;
   const radar = {
-    direction: useDown ? "DOWN" : "UP",
+    direction: useUp ? "UP" : "DOWN",
     symbol,
     openTime,
-    extreme: useDown ? lowP : highP,
+    extreme: useUp ? highP : lowP,
     close: closeP,
     sma,
-    band: useDown ? lowerBb : upperBb,
-    zScore: useDown ? zLow : zHigh,
-    absZ: useDown ? Math.abs(zLow) : Math.abs(zHigh),
-    outsideBbPct: useDown ? downOutsidePct : upOutsidePct,
-    movePct: useDown ? downMovePct : upMovePct,
+    band: useUp ? upperBb : lowerBb,
+    zScore: chosenZ,
+    absZ: Math.abs(chosenZ),
+    outsideBbPct: useUp ? upOutsidePct : downOutsidePct,
+    movePct: useUp ? upMovePct : downMovePct,
     quoteVol,
   };
 
@@ -248,6 +233,8 @@ export default async function handler(req, res) {
     topN: Math.round(parseNum(q.topN ?? process.env.TOP_N, 60, 10, 100)),
     minVol24h: parseNum(q.minVol24h ?? process.env.MIN_24H_QUOTE_VOL, 1_000_000, 0, 1_000_000_000),
   };
+
+  const appUrl = (process.env.APP_URL || DEFAULT_APP_URL).replace(/\/+$/, "");
 
   try {
     // 1. Ambil info pair aktif & ticker 24h secara paralel (2 request total)
@@ -315,7 +302,7 @@ export default async function handler(req, res) {
       // Batasi maksimal 5 alert per putaran cron agar tidak spam
       const toSend = hits.slice(0, 5);
       for (const hit of toSend) {
-        const ok = await sendTelegram(botToken, chatId, formatAlertHtml(hit, cfg));
+        const ok = await sendTelegram(botToken, chatId, formatAlertHtml(hit, cfg, appUrl));
         if (ok) telegramSent++;
       }
     }
@@ -323,6 +310,7 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       ok: true,
+      appUrl,
       scannedAt: formatWibTime(Date.now()),
       durationMs: Date.now() - startedAt,
       scannedCount: candidates.length,

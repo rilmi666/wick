@@ -385,6 +385,7 @@
 
     let autoTimer = null;
     let scanning = false;
+    let chartAppUrl = "https://w666.vercel.app";
 
     function fmtPrice(p) {
       if (!Number.isFinite(p)) return "-";
@@ -466,7 +467,7 @@
           const zSign = h.zScore > 0 ? "+" : "";
           const bbLabel = isDown ? "Lower BB" : "Upper BB";
           const extLabel = isDown ? "Low" : "High";
-          const url = `https://www.binance.com/en/futures/${h.symbol}`;
+          const url = chartAppUrl;
           return `
             <div class="hit-card ${dirClass}">
               <div class="hit-top">
@@ -505,7 +506,7 @@
             r.outsideBbPct > 0
               ? `${isDown ? "-" : "+"}${r.outsideBbPct.toFixed(2)}%`
               : "di dalam";
-          const url = `https://www.binance.com/en/futures/${r.symbol}`;
+          const url = chartAppUrl;
           return `
             <tr>
               <td><a class="link-btn" href="${url}" target="_blank" rel="noopener">${r.symbol}</a></td>
@@ -542,6 +543,7 @@
         const res = await fetch(`/api/scan?${params.toString()}`, { cache: "no-store" });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || "API error");
+        if (data.appUrl) chartAppUrl = data.appUrl;
 
         renderHits(data.hits || []);
         renderRadar(data.radar || []);
