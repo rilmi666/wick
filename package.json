@@ -1,0 +1,10 @@
+{
+  "name": "binance-wick-scanner-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PWA & Vercel Serverless Scanner untuk deteksi wick outlier 1m Binance USD-M Futures berbasis Bollinger Bands (20, 2.5)",
+  "engines": {
+    "node": ">=18.x"
+  }
+}

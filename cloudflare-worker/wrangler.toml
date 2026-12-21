@@ -1,0 +1,11 @@
+name = "wick-hunter-cron"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+VERCEL_SCAN_URL = "https://NAMA-PROJECT-KAMU.vercel.app/api/scan"
+# Simpan CRON_SECRET sebagai Secret di Cloudflare dashboard atau via:
+# npx wrangler secret put CRON_SECRET
