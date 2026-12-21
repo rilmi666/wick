@@ -1,6 +1,7 @@
 /**
  * Vercel Serverless API: /api/scan
- * Scan koin Binance USD-M Futures (1m) untuk wick outlier di luar Bollinger Bands.
+ * Scan SEMUA pair Binance USD-M Perpetual (multi-timeframe: 1m, 5m, 15m, 1h, 4h, 1d)
+ * untuk mendeteksi candle yang jebol keluar Bollinger Bands.
  *
  * Environment Variables di Vercel:
  * - TELEGRAM_BOT_TOKEN : Token bot dari @BotFather
@@ -11,6 +12,7 @@
 
 const FAPI_BASE = "https://fapi.binance.com";
 const DEFAULT_APP_URL = "https://w666.vercel.app";
+const ALLOWED_INTERVALS = new Set(["1m", "5m", "15m", "30m", "1h", "4h", "1d"]);
 
 function parseBool(val, fallback) {
   if (val === undefined || val === null || val === "") return fallback;
@@ -21,6 +23,13 @@ function parseNum(val, fallback, minVal, maxVal) {
   const n = Number(val);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(maxVal, Math.max(minVal, n));
+}
+
+function formatTfLabel(interval) {
+  if (interval === "1h") return "1H";
+  if (interval === "4h") return "4H";
+  if (interval === "1d") return "1D";
+  return interval;
 }
 
 function calcBollinger(closes, period, stdMult) {
@@ -46,7 +55,7 @@ function formatWibTime(ms) {
   });
 }
 
-async function fetchJson(url, timeoutMs = 4500) {
+async function fetchJson(url, timeoutMs = 4000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -73,32 +82,44 @@ async function sendTelegram(botToken, chatId, html) {
   return res.ok;
 }
 
-function formatAlertHtml(hit, _cfg, appUrl) {
+async function runInBatches(items, batchSize, worker) {
+  const out = [];
+  for (let i = 0; i < items.length; i += batchSize) {
+    const chunk = items.slice(i, i + batchSize);
+    const res = await Promise.allSettled(chunk.map(worker));
+    out.push(...res);
+  }
+  return out;
+}
+
+function formatAlertHtml(hit, cfg, appUrl) {
   const coin = hit.symbol.replace(/USDT$/i, "");
-  const shortTime = hit.openTime.slice(0, 5);
+  const tfLabel = formatTfLabel(cfg.interval);
+  const shortTime =
+    cfg.interval === "1d" ? hit.openDate : hit.openTime.slice(0, 5);
   const vol = Math.round(hit.quoteVol).toLocaleString("en-US");
   const cleanAppUrl = (appUrl || DEFAULT_APP_URL).replace(/\/+$/, "");
 
   if (hit.direction === "DOWN") {
     return [
-      `🚀 🟢⬇️ 1m: <b>${coin}</b>`,
+      `🚀 🟢⬇️ ${tfLabel}: <b>${coin}</b>`,
       `🕒 ${shortTime}`,
       `📉 Drop : <b>-${hit.movePct.toFixed(2)}%</b>`,
       `📊 Z-Score : <b>${hit.zScore.toFixed(2)}</b>`,
       `📏 BB: <b>-${hit.outsideBbPct.toFixed(2)}%</b>`,
-      `Vol 1m: $${vol}`,
+      `Vol ${tfLabel}: $${vol}`,
       ``,
       `<a href="${cleanAppUrl}">Buka ${coin} di web</a>`,
     ].join("\n");
   }
 
   return [
-    `🚀 🔺 1m: <b>${coin}</b>`,
+    `🚀 🔺 ${tfLabel}: <b>${coin}</b>`,
     `🕒 ${shortTime}`,
     `📈 Pump : <b>+${hit.movePct.toFixed(2)}%</b>`,
     `📊 Z-Score : <b>+${hit.zScore.toFixed(2)}</b>`,
     `📏 BB: <b>+${hit.outsideBbPct.toFixed(2)}%</b>`,
-    `Vol 1m: $${vol}`,
+    `Vol ${tfLabel}: $${vol}`,
     ``,
     `<a href="${cleanAppUrl}">Buka ${coin} di web</a>`,
   ].join("\n");
@@ -125,6 +146,11 @@ function evaluateSymbol(symbol, klines, cfg) {
 
   const body = Math.abs(closeP - openP);
   const openTime = formatWibTime(openTimeMs);
+  const openDate = new Date(openTimeMs).toLocaleDateString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "2-digit",
+    month: "short",
+  });
   const hits = [];
 
   const zLow = (lowP - sma) / std;
@@ -147,7 +173,9 @@ function evaluateSymbol(symbol, klines, cfg) {
       hits.push({
         direction: "DOWN",
         symbol,
+        interval: cfg.interval,
         openTime,
+        openDate,
         extreme: lowP,
         close: closeP,
         sma,
@@ -175,7 +203,9 @@ function evaluateSymbol(symbol, klines, cfg) {
       hits.push({
         direction: "UP",
         symbol,
+        interval: cfg.interval,
         openTime,
+        openDate,
         extreme: highP,
         close: closeP,
         sma,
@@ -190,12 +220,12 @@ function evaluateSymbol(symbol, klines, cfg) {
     }
   }
 
-  // Perbaikan arah Radar: cocokkan dengan tanda Z-Score yang paling ekstrem
   const useUp = Math.abs(zHigh) >= Math.abs(zLow) ? zHigh >= 0 : zLow >= 0;
   const chosenZ = Math.abs(zHigh) >= Math.abs(zLow) ? zHigh : zLow;
   const radar = {
     direction: useUp ? "UP" : "DOWN",
     symbol,
+    interval: cfg.interval,
     openTime,
     extreme: useUp ? highP : lowP,
     close: closeP,
@@ -215,14 +245,21 @@ export default async function handler(req, res) {
   const startedAt = Date.now();
   const q = req.query || {};
 
-  // Proteksi opsional untuk mode notify=1 (dipanggil cron)
   const wantNotify = parseBool(q.notify, false);
   const cronSecret = process.env.CRON_SECRET || "";
   if (wantNotify && cronSecret && q.key !== cronSecret) {
     return res.status(401).json({ ok: false, error: "Invalid CRON_SECRET key" });
   }
 
+  const rawInterval = String(q.interval ?? process.env.INTERVAL ?? "1m").toLowerCase();
+  const interval = ALLOWED_INTERVALS.has(rawInterval) ? rawInterval : "1m";
+
+  // topN = 0 berarti scan SEMUA pair USDT-M Perpetual yang memenuhi minVol24h
+  const rawTopN = Number(q.topN ?? process.env.TOP_N ?? 0);
+  const topN = Number.isFinite(rawTopN) && rawTopN > 0 ? Math.min(600, Math.round(rawTopN)) : 0;
+
   const cfg = {
+    interval,
     bbPeriod: Math.round(parseNum(q.bbPeriod ?? process.env.BB_PERIOD, 20, 5, 50)),
     bbStd: parseNum(q.bbStd ?? process.env.BB_STD, 2.5, 1.0, 5.0),
     minMovePct: parseNum(q.minMovePct ?? process.env.MIN_MOVE_PCT, 2.0, 0.2, 50.0),
@@ -230,17 +267,16 @@ export default async function handler(req, res) {
     minOutsideBbPct: parseNum(q.minOutsideBbPct ?? process.env.MIN_OUTSIDE_BB_PCT, 0.5, 0.0, 30.0),
     enableDown: parseBool(q.down ?? process.env.ENABLE_DOWN_WICK, true),
     enableUp: parseBool(q.up ?? process.env.ENABLE_UP_WICK, true),
-    topN: Math.round(parseNum(q.topN ?? process.env.TOP_N, 60, 10, 100)),
+    topN,
     minVol24h: parseNum(q.minVol24h ?? process.env.MIN_24H_QUOTE_VOL, 1_000_000, 0, 1_000_000_000),
   };
 
   const appUrl = (process.env.APP_URL || DEFAULT_APP_URL).replace(/\/+$/, "");
 
   try {
-    // 1. Ambil info pair aktif & ticker 24h secara paralel (2 request total)
     const [info, tickers] = await Promise.all([
-      fetchJson(`${FAPI_BASE}/fapi/v1/exchangeInfo`, 4000),
-      fetchJson(`${FAPI_BASE}/fapi/v1/ticker/24hr`, 4000),
+      fetchJson(`${FAPI_BASE}/fapi/v1/exchangeInfo`, 3500),
+      fetchJson(`${FAPI_BASE}/fapi/v1/ticker/24hr`, 3500),
     ]);
 
     const activeSet = new Set(
@@ -254,8 +290,7 @@ export default async function handler(req, res) {
         .map((s) => s.symbol)
     );
 
-    // Pre-filter: pilih Top N koin USDT-M paling fluktuatif/aktif agar aman <10 detik
-    const candidates = (tickers || [])
+    let candidates = (tickers || [])
       .filter(
         (t) => activeSet.has(t.symbol) && Number(t.quoteVolume || 0) >= cfg.minVol24h
       )
@@ -264,17 +299,18 @@ export default async function handler(req, res) {
           Math.abs(Number(b.priceChangePercent || 0)) -
           Math.abs(Number(a.priceChangePercent || 0))
       )
-      .slice(0, cfg.topN)
       .map((t) => t.symbol);
 
-    // 2. Scan kline 1m secara paralel
-    const results = await Promise.allSettled(
-      candidates.map((symbol) =>
-        fetchJson(
-          `${FAPI_BASE}/fapi/v1/klines?symbol=${symbol}&interval=1m&limit=${cfg.bbPeriod + 1}`,
-          3800
-        ).then((klines) => evaluateSymbol(symbol, klines, cfg))
-      )
+    if (cfg.topN > 0) {
+      candidates = candidates.slice(0, cfg.topN);
+    }
+
+    // Scan dalam batch paralel 80 pair agar cepat & tetap stabil di bawah 10 detik
+    const results = await runInBatches(candidates, 80, (symbol) =>
+      fetchJson(
+        `${FAPI_BASE}/fapi/v1/klines?symbol=${symbol}&interval=${cfg.interval}&limit=${cfg.bbPeriod + 1}`,
+        3000
+      ).then((klines) => evaluateSymbol(symbol, klines, cfg))
     );
 
     const hits = [];
@@ -293,13 +329,11 @@ export default async function handler(req, res) {
     hits.sort((a, b) => Math.abs(b.zScore) - Math.abs(a.zScore));
     const radar = radarAll.sort((a, b) => b.absZ - a.absZ).slice(0, 12);
 
-    // 3. Kirim alert Telegram jika notify=1 dan token sudah di-set
     let telegramSent = 0;
     const botToken = process.env.TELEGRAM_BOT_TOKEN || "";
     const chatId = process.env.TELEGRAM_CHAT_ID || "";
 
     if (wantNotify && botToken && chatId && hits.length > 0) {
-      // Batasi maksimal 5 alert per putaran cron agar tidak spam
       const toSend = hits.slice(0, 5);
       for (const hit of toSend) {
         const ok = await sendTelegram(botToken, chatId, formatAlertHtml(hit, cfg, appUrl));
@@ -311,6 +345,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       appUrl,
+      interval: cfg.interval,
       scannedAt: formatWibTime(Date.now()),
       durationMs: Date.now() - startedAt,
       scannedCount: candidates.length,

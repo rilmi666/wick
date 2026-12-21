@@ -270,7 +270,7 @@
         <div class="logo">W</div>
         <div>
           <h1>Wick Hunter</h1>
-          <div class="sub">Binance USD-M Futures • 1m BB Outlier</div>
+          <div class="sub">Binance USD-M Futures • Multi-TF BB Outlier</div>
         </div>
       </div>
       <div id="statusBadge" class="badge-status">Siap</div>
@@ -284,6 +284,17 @@
       </div>
 
       <div class="grid">
+        <div class="field">
+          <label>Timeframe</label>
+          <select id="interval">
+            <option value="1m" selected>1m</option>
+            <option value="5m">5m</option>
+            <option value="15m">15m</option>
+            <option value="1h">1H</option>
+            <option value="4h">4H</option>
+            <option value="1d">1D</option>
+          </select>
+        </div>
         <div class="field">
           <label>BB Std Dev</label>
           <input id="bbStd" type="number" step="0.1" min="1" max="5" value="2.5" />
@@ -301,8 +312,8 @@
           <input id="minOutsideBbPct" type="number" step="0.1" min="0" max="20" value="0.5" />
         </div>
         <div class="field">
-          <label>Top Koin Aktif</label>
-          <input id="topN" type="number" step="10" min="10" max="100" value="60" />
+          <label>Limit Koin (0 = Semua)</label>
+          <input id="topN" type="number" step="10" min="0" max="600" value="0" />
         </div>
         <div class="field">
           <label>Auto-Scan UI</label>
@@ -369,6 +380,7 @@
       statusBadge: document.getElementById("statusBadge"),
       enableDown: document.getElementById("enableDown"),
       enableUp: document.getElementById("enableUp"),
+      interval: document.getElementById("interval"),
       bbStd: document.getElementById("bbStd"),
       minMovePct: document.getElementById("minMovePct"),
       minAbsZ: document.getElementById("minAbsZ"),
@@ -397,13 +409,14 @@
 
     function readCfg() {
       return {
+        interval: els.interval.value || "1m",
         down: els.enableDown.checked ? 1 : 0,
         up: els.enableUp.checked ? 1 : 0,
         bbStd: els.bbStd.value || "2.5",
         minMovePct: els.minMovePct.value || "2.0",
         minAbsZ: els.minAbsZ.value || "4.0",
         minOutsideBbPct: els.minOutsideBbPct.value || "0.5",
-        topN: els.topN.value || "60",
+        topN: els.topN.value === "" ? "0" : els.topN.value,
         autoRefresh: els.autoRefresh.value || "30000",
       };
     }
@@ -421,6 +434,7 @@
         const cfg = JSON.parse(raw);
         els.enableDown.checked = cfg.down !== 0;
         els.enableUp.checked = cfg.up !== 0;
+        if (cfg.interval) els.interval.value = cfg.interval;
         if (cfg.bbStd) els.bbStd.value = cfg.bbStd;
         if (cfg.minMovePct) els.minMovePct.value = cfg.minMovePct;
         if (cfg.minAbsZ) els.minAbsZ.value = cfg.minAbsZ;
@@ -434,6 +448,7 @@
       const params = new URLSearchParams({
         notify: "1",
         key: "GANTI_DENGAN_CRON_SECRET",
+        interval: cfg.interval,
         down: cfg.down,
         up: cfg.up,
         bbStd: cfg.bbStd,
@@ -530,6 +545,7 @@
       saveCfg();
 
       const params = new URLSearchParams({
+        interval: cfg.interval,
         down: cfg.down,
         up: cfg.up,
         bbStd: cfg.bbStd,
@@ -548,7 +564,7 @@
         renderHits(data.hits || []);
         renderRadar(data.radar || []);
         els.metaInfo.textContent =
-          `Scan ${data.scannedAt} WIB • ${data.scannedCount} pair • ${data.durationMs}ms`;
+          `[${(data.interval || cfg.interval).toUpperCase()}] Scan ${data.scannedAt} WIB • ${data.scannedCount} pair • ${data.durationMs}ms`;
         els.tgInfo.textContent = data.telegramConfigured
           ? "Telegram: Siap"
           : "Telegram: Belum diset di Vercel Env";
@@ -573,6 +589,7 @@
     // Event listeners
     els.scanBtn.addEventListener("click", runScan);
     [
+      els.interval,
       els.enableDown,
       els.enableUp,
       els.bbStd,
