@@ -99,6 +99,7 @@ function formatAlertHtml(hit, cfg, appUrl) {
     cfg.interval === "1d" ? hit.openDate : hit.openTime.slice(0, 5);
   const vol = Math.round(hit.quoteVol).toLocaleString("en-US");
   const cleanAppUrl = (appUrl || DEFAULT_APP_URL).replace(/\/+$/, "");
+  const chartUrl = `${cleanAppUrl}/?symbol=${encodeURIComponent(hit.symbol)}&amp;tf=${encodeURIComponent(cfg.interval)}`;
 
   if (hit.direction === "DOWN") {
     return [
@@ -109,7 +110,7 @@ function formatAlertHtml(hit, cfg, appUrl) {
       `📏 BB: <b>-${hit.outsideBbPct.toFixed(2)}%</b>`,
       `Vol ${tfLabel}: $${vol}`,
       ``,
-      `<a href="${cleanAppUrl}">Buka ${coin} di web</a>`,
+      `<a href="${chartUrl}">Buka ${coin} di web</a>`,
     ].join("\n");
   }
 
@@ -121,7 +122,7 @@ function formatAlertHtml(hit, cfg, appUrl) {
     `📏 BB: <b>+${hit.outsideBbPct.toFixed(2)}%</b>`,
     `Vol ${tfLabel}: $${vol}`,
     ``,
-    `<a href="${cleanAppUrl}">Buka ${coin} di web</a>`,
+    `<a href="${chartUrl}">Buka ${coin} di web</a>`,
   ].join("\n");
 }
 

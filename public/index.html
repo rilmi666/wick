@@ -482,7 +482,7 @@
           const zSign = h.zScore > 0 ? "+" : "";
           const bbLabel = isDown ? "Lower BB" : "Upper BB";
           const extLabel = isDown ? "Low" : "High";
-          const url = chartAppUrl;
+          const url = `${chartAppUrl.replace(/\/+$/, "")}/?symbol=${encodeURIComponent(h.symbol)}&tf=${encodeURIComponent(h.interval || els.interval.value || "1m")}`;
           return `
             <div class="hit-card ${dirClass}">
               <div class="hit-top">
@@ -521,7 +521,7 @@
             r.outsideBbPct > 0
               ? `${isDown ? "-" : "+"}${r.outsideBbPct.toFixed(2)}%`
               : "di dalam";
-          const url = chartAppUrl;
+          const url = `${chartAppUrl.replace(/\/+$/, "")}/?symbol=${encodeURIComponent(r.symbol)}&tf=${encodeURIComponent(r.interval || els.interval.value || "1m")}`;
           return `
             <tr>
               <td><a class="link-btn" href="${url}" target="_blank" rel="noopener">${r.symbol}</a></td>
