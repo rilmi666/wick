@@ -5,6 +5,9 @@
   "functions": {
     "api/scan.js": {
       "maxDuration": 10
+    },
+    "api/squeeze.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [

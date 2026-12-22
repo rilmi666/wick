@@ -22,6 +22,7 @@
       --red: #f43f5e;
       --red-bg: rgba(244, 63, 94, 0.14);
       --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
       --accent: #38bdf8;
     }
     * { box-sizing: border-box; }
@@ -43,45 +44,47 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, #0ea5e9, #10b981);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #08101c;
-      font-size: 16px;
+      display: grid; place-items: center;
+      font-weight: 800; color: #08101c; font-size: 16px;
     }
-    h1 {
-      font-size: 18px;
-      margin: 0;
-      line-height: 1.2;
-    }
-    .sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    h1 { font-size: 18px; margin: 0; line-height: 1.2; }
+    .sub { font-size: 12px; color: var(--muted); }
     .badge-status {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
+      font-size: 12px; font-weight: 600; padding: 6px 10px;
+      border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
     }
     .badge-status.live { color: var(--green); border-color: rgba(16,185,129,0.4); }
     .badge-status.err { color: var(--red); border-color: rgba(244,63,94,0.4); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .hidden { display: none !important; }
 
     .card {
       background: var(--surface);
@@ -91,175 +94,89 @@
       margin-bottom: 12px;
     }
     .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
     }
     button {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); padding: 10px 14px; border-radius: 10px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
     }
-    button:active { transform: scale(0.98); }
     button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #06131f;
-      flex: 1;
-      min-width: 140px;
+      background: var(--accent); border-color: var(--accent);
+      color: #06131f; flex: 1; min-width: 140px;
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); font-size: 13px; font-weight: 600;
+      cursor: pointer; user-select: none;
     }
     .toggle input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
     .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
     }
     @media (min-width: 520px) {
       .grid { grid-template-columns: repeat(3, 1fr); }
     }
     .field label {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
+      display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px;
     }
     .field input, .field select {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 14px;
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 14px;
     }
     .meta {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 10px;
+      display: flex; justify-content: space-between; flex-wrap: wrap;
+      gap: 6px; font-size: 12px; color: var(--muted); margin-top: 10px;
     }
     .section-title {
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin: 16px 2px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin: 16px 2px 8px;
+      display: flex; justify-content: space-between; align-items: center;
     }
     .hit-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .hit-card.down { border-left: 4px solid var(--green); }
     .hit-card.up { border-left: 4px solid var(--red); }
+    .hit-card.sq { border-left: 4px solid var(--amber); }
     .hit-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .sym { font-size: 16px; font-weight: 700; }
     .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
     }
     .pill.down { background: var(--green-bg); color: var(--green); }
     .pill.up { background: var(--red-bg); color: var(--red); }
+    .pill.sq { background: var(--amber-bg); color: var(--amber); }
     .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      font-size: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px;
     }
-    .stat-box {
-      background: var(--surface-2);
-      border-radius: 8px;
-      padding: 6px 8px;
-    }
+    .stat-box { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; }
     .stat-box span { display: block; color: var(--muted); font-size: 10px; }
     .stat-box b { font-size: 13px; }
     .hit-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted);
     }
-    a.link-btn {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
+    a.link-btn { color: var(--accent); text-decoration: none; font-weight: 600; }
     .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
-      padding: 9px 6px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
+      padding: 9px 6px; text-align: left;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
     }
     th { font-size: 11px; color: var(--muted); font-weight: 600; }
     td.num, th.num { text-align: right; }
-    .empty {
-      text-align: center;
-      padding: 20px 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    details summary {
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-    }
+    .empty { text-align: center; padding: 20px 12px; color: var(--muted); font-size: 13px; }
+    details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
     pre {
-      background: #060a14;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      overflow-x: auto;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin: 8px 0 0;
+      background: #060a14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; overflow-x: auto; font-size: 12px; color: #cbd5e1; margin: 8px 0 0;
     }
   </style>
 </head>
@@ -270,117 +187,191 @@
         <div class="logo">W</div>
         <div>
           <h1>Wick Hunter</h1>
-          <div class="sub">Binance USD-M Futures • Multi-TF BB Outlier</div>
+          <div class="sub">Binance USD-M Futures • Multi-TF &amp; 1D Squeeze</div>
         </div>
       </div>
       <div id="statusBadge" class="badge-status">Siap</div>
     </header>
 
-    <div class="card">
-      <div class="controls-row">
-        <button id="scanBtn" class="primary">Scan Sekarang</button>
-        <label class="toggle"><input id="enableDown" type="checkbox" checked /> LONG (↓)</label>
-        <label class="toggle"><input id="enableUp" type="checkbox" checked /> SHORT (↑)</label>
+    <div class="tabs">
+      <button id="tabWick" class="tab-btn active">⚡ Wick Outlier</button>
+      <button id="tabSqueeze" class="tab-btn">🎯 BB Squeeze 1D</button>
+    </div>
+
+    <!-- PANEL 1: WICK OUTLIER -->
+    <section id="panelWick">
+      <div class="card">
+        <div class="controls-row">
+          <button id="scanBtn" class="primary">Scan Wick Sekarang</button>
+          <label class="toggle"><input id="enableDown" type="checkbox" checked /> LONG (↓)</label>
+          <label class="toggle"><input id="enableUp" type="checkbox" checked /> SHORT (↑)</label>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label>Timeframe</label>
+            <select id="interval">
+              <option value="1m" selected>1m</option>
+              <option value="5m">5m</option>
+              <option value="15m">15m</option>
+              <option value="30m">30m</option>
+              <option value="1h">1H</option>
+              <option value="4h">4H</option>
+              <option value="1d">1D</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>BB Std Dev</label>
+            <input id="bbStd" type="number" step="0.1" min="1" max="5" value="2.5" />
+          </div>
+          <div class="field">
+            <label>Min Move (%)</label>
+            <input id="minMovePct" type="number" step="0.2" min="0.2" max="50" value="2.0" />
+          </div>
+          <div class="field">
+            <label>Min |Z-Score|</label>
+            <input id="minAbsZ" type="number" step="0.5" min="1.5" max="20" value="4.0" />
+          </div>
+          <div class="field">
+            <label>Luar BB Min (%)</label>
+            <input id="minOutsideBbPct" type="number" step="0.1" min="0" max="20" value="0.5" />
+          </div>
+          <div class="field">
+            <label>Limit Koin (0 = Semua)</label>
+            <input id="topN" type="number" step="10" min="0" max="600" value="0" />
+          </div>
+          <div class="field">
+            <label>Auto-Scan UI</label>
+            <select id="autoRefresh">
+              <option value="0">Mati</option>
+              <option value="15000">15 detik</option>
+              <option value="30000" selected>30 detik</option>
+              <option value="60000">60 detik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="meta">
+          <span id="metaInfo">Belum ada data scan.</span>
+          <span id="tgInfo"></span>
+        </div>
       </div>
 
-      <div class="grid">
-        <div class="field">
-          <label>Timeframe</label>
-          <select id="interval">
-            <option value="1m" selected>1m</option>
-            <option value="5m">5m</option>
-            <option value="15m">15m</option>
-            <option value="1h">1H</option>
-            <option value="4h">4H</option>
-            <option value="1d">1D</option>
-          </select>
+      <div class="section-title">
+        <span>Wick Outlier Terdeteksi</span>
+        <span id="hitCount">0</span>
+      </div>
+      <div id="hitsContainer">
+        <div class="card empty">Tekan "Scan Wick Sekarang" untuk memantau candle Binance Futures.</div>
+      </div>
+
+      <div class="section-title">
+        <span>Radar Terdekat (Top |Z-Score|)</span>
+        <span>12 pair</span>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pair</th>
+              <th>Arah</th>
+              <th class="num">Z-Score</th>
+              <th class="num">Move %</th>
+              <th class="num">Luar BB</th>
+              <th class="num">Harga</th>
+            </tr>
+          </thead>
+          <tbody id="radarBody">
+            <tr><td colspan="6" class="empty">Menunggu scan pertama...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>URL Endpoint Cron untuk Wick Outlier</summary>
+          <pre id="cronUrlPreview"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- PANEL 2: BB SQUEEZE 1D -->
+    <section id="panelSqueeze" class="hidden">
+      <div class="card">
+        <div class="controls-row">
+          <button id="sqScanBtn" class="primary">Scan BB Squeeze</button>
         </div>
-        <div class="field">
-          <label>BB Std Dev</label>
-          <input id="bbStd" type="number" step="0.1" min="1" max="5" value="2.5" />
+
+        <div class="grid">
+          <div class="field">
+            <label>Timeframe</label>
+            <select id="sqInterval">
+              <option value="1d" selected>1D</option>
+              <option value="4h">4H</option>
+              <option value="1h">1H</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Konteks Tren</label>
+            <select id="sqTrend">
+              <option value="down" selected>Habis Turun (bawah SMA)</option>
+              <option value="all">Semua Arah</option>
+              <option value="up">Habis Naik (atas SMA)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Susut dari Puncak (%)</label>
+            <input id="sqMinShrink" type="number" step="5" min="5" max="90" value="25" />
+          </div>
+          <div class="field">
+            <label>Max BBW (%)</label>
+            <input id="sqMaxBbw" type="number" step="5" min="3" max="200" value="45" />
+          </div>
+          <div class="field">
+            <label>BB Std Dev</label>
+            <input id="sqBbStd" type="number" step="0.1" min="1.5" max="4" value="2.0" />
+          </div>
+          <div class="field">
+            <label>Min Vol 24H ($)</label>
+            <input id="sqMinVol" type="number" step="1000000" min="0" value="2000000" />
+          </div>
         </div>
-        <div class="field">
-          <label>Min Move (%)</label>
-          <input id="minMovePct" type="number" step="0.2" min="0.2" max="50" value="2.0" />
-        </div>
-        <div class="field">
-          <label>Min |Z-Score|</label>
-          <input id="minAbsZ" type="number" step="0.5" min="1.5" max="20" value="4.0" />
-        </div>
-        <div class="field">
-          <label>Luar BB Min (%)</label>
-          <input id="minOutsideBbPct" type="number" step="0.1" min="0" max="20" value="0.5" />
-        </div>
-        <div class="field">
-          <label>Limit Koin (0 = Semua)</label>
-          <input id="topN" type="number" step="10" min="0" max="600" value="0" />
-        </div>
-        <div class="field">
-          <label>Auto-Scan UI</label>
-          <select id="autoRefresh">
-            <option value="0">Mati</option>
-            <option value="15000">15 detik</option>
-            <option value="30000" selected>30 detik</option>
-            <option value="60000">60 detik</option>
-          </select>
+
+        <div class="meta">
+          <span id="sqMetaInfo">Cari koin yang pita BB-nya mulai menyempit &amp; membulat.</span>
+          <span id="sqCountInfo"></span>
         </div>
       </div>
 
-      <div class="meta">
-        <span id="metaInfo">Belum ada data scan.</span>
-        <span id="tgInfo"></span>
+      <div class="section-title">
+        <span>Kandidat Watchlist BB Squeeze</span>
+        <span id="sqTotal">0</span>
       </div>
-    </div>
+      <div id="sqContainer">
+        <div class="card empty">Tekan "Scan BB Squeeze" untuk mencari kandidat koin di TF 1D.</div>
+      </div>
 
-    <div class="section-title">
-      <span>Wick Outlier Terdeteksi</span>
-      <span id="hitCount">0</span>
-    </div>
-    <div id="hitsContainer">
-      <div class="card empty">Tekan "Scan Sekarang" untuk memantau candle 1m Binance Futures.</div>
-    </div>
-
-    <div class="section-title">
-      <span>Radar Terdekat (Top |Z-Score|)</span>
-      <span>12 pair</span>
-    </div>
-    <div class="card table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Pair</th>
-            <th>Arah</th>
-            <th class="num">Z-Score</th>
-            <th class="num">Move %</th>
-            <th class="num">Luar BB</th>
-            <th class="num">Harga</th>
-          </tr>
-        </thead>
-        <tbody id="radarBody">
-          <tr><td colspan="6" class="empty">Menunggu scan pertama...</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <details>
-        <summary>URL Endpoint untuk Cloudflare Cron / cron-job.org</summary>
-        <p class="sub" style="margin:8px 0 4px;">
-          Arahkan cron job (tiap 1 menit) ke URL ini agar alert Telegram tetap jalan walau HP mati:
-        </p>
-        <pre id="cronUrlPreview"></pre>
-      </details>
-    </div>
+      <div class="card">
+        <details>
+          <summary>URL Endpoint Cron Harian (BB Squeeze → Telegram)</summary>
+          <pre id="sqCronPreview"></pre>
+        </details>
+      </div>
+    </section>
   </div>
 
   <script>
-    const STORAGE_KEY = "wick_hunter_cfg_v1";
+    const STORAGE_KEY = "wick_hunter_cfg_v2";
     const els = {
-      scanBtn: document.getElementById("scanBtn"),
       statusBadge: document.getElementById("statusBadge"),
+      tabWick: document.getElementById("tabWick"),
+      tabSqueeze: document.getElementById("tabSqueeze"),
+      panelWick: document.getElementById("panelWick"),
+      panelSqueeze: document.getElementById("panelSqueeze"),
+      scanBtn: document.getElementById("scanBtn"),
+      interval: document.getElementById("interval"),
       enableDown: document.getElementById("enableDown"),
       enableUp: document.getElementById("enableUp"),
-      interval: document.getElementById("interval"),
       bbStd: document.getElementById("bbStd"),
       minMovePct: document.getElementById("minMovePct"),
       minAbsZ: document.getElementById("minAbsZ"),
@@ -393,10 +384,23 @@
       hitsContainer: document.getElementById("hitsContainer"),
       radarBody: document.getElementById("radarBody"),
       cronUrlPreview: document.getElementById("cronUrlPreview"),
+      sqScanBtn: document.getElementById("sqScanBtn"),
+      sqInterval: document.getElementById("sqInterval"),
+      sqTrend: document.getElementById("sqTrend"),
+      sqMinShrink: document.getElementById("sqMinShrink"),
+      sqMaxBbw: document.getElementById("sqMaxBbw"),
+      sqBbStd: document.getElementById("sqBbStd"),
+      sqMinVol: document.getElementById("sqMinVol"),
+      sqMetaInfo: document.getElementById("sqMetaInfo"),
+      sqCountInfo: document.getElementById("sqCountInfo"),
+      sqTotal: document.getElementById("sqTotal"),
+      sqContainer: document.getElementById("sqContainer"),
+      sqCronPreview: document.getElementById("sqCronPreview"),
     };
 
     let autoTimer = null;
     let scanning = false;
+    let sqScanning = false;
     let chartAppUrl = "https://w666.vercel.app";
 
     function fmtPrice(p) {
@@ -405,6 +409,10 @@
       if (p >= 10) return p.toFixed(4);
       if (p >= 1) return p.toFixed(5);
       return p.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    function buildChartUrl(symbol, tf) {
+      return `${chartAppUrl.replace(/\/+$/, "")}/?symbol=${encodeURIComponent(symbol)}&tf=${encodeURIComponent(tf)}`;
     }
 
     function readCfg() {
@@ -425,6 +433,7 @@
       const cfg = readCfg();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
       updateCronPreview(cfg);
+      updateSqCronPreview();
     }
 
     function loadCfg() {
@@ -432,14 +441,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const cfg = JSON.parse(raw);
+        if (cfg.interval) els.interval.value = cfg.interval;
         els.enableDown.checked = cfg.down !== 0;
         els.enableUp.checked = cfg.up !== 0;
-        if (cfg.interval) els.interval.value = cfg.interval;
         if (cfg.bbStd) els.bbStd.value = cfg.bbStd;
         if (cfg.minMovePct) els.minMovePct.value = cfg.minMovePct;
         if (cfg.minAbsZ) els.minAbsZ.value = cfg.minAbsZ;
         if (cfg.minOutsideBbPct !== undefined) els.minOutsideBbPct.value = cfg.minOutsideBbPct;
-        if (cfg.topN) els.topN.value = cfg.topN;
+        if (cfg.topN !== undefined) els.topN.value = cfg.topN;
         if (cfg.autoRefresh !== undefined) els.autoRefresh.value = cfg.autoRefresh;
       } catch (_) {}
     }
@@ -460,6 +469,20 @@
       els.cronUrlPreview.textContent = `${location.origin}/api/scan?${params.toString()}`;
     }
 
+    function updateSqCronPreview() {
+      const params = new URLSearchParams({
+        notify: "1",
+        key: "GANTI_DENGAN_CRON_SECRET",
+        interval: els.sqInterval.value || "1d",
+        trend: els.sqTrend.value || "down",
+        minShrinkPct: els.sqMinShrink.value || "25",
+        maxBbwPct: els.sqMaxBbw.value || "45",
+        bbStd: els.sqBbStd.value || "2.0",
+        minVol24h: els.sqMinVol.value || "2000000",
+      });
+      els.sqCronPreview.textContent = `${location.origin}/api/squeeze?${params.toString()}`;
+    }
+
     function setStatus(text, cls = "") {
       els.statusBadge.textContent = text;
       els.statusBadge.className = `badge-status ${cls}`.trim();
@@ -469,10 +492,9 @@
       els.hitCount.textContent = hits.length;
       if (!hits.length) {
         els.hitsContainer.innerHTML =
-          '<div class="card empty">Belum ada candle 1m yang menembus filter wick saat ini.</div>';
+          '<div class="card empty">Belum ada candle yang menembus filter wick saat ini.</div>';
         return;
       }
-
       els.hitsContainer.innerHTML = hits
         .map((h) => {
           const isDown = h.direction === "DOWN";
@@ -482,7 +504,7 @@
           const zSign = h.zScore > 0 ? "+" : "";
           const bbLabel = isDown ? "Lower BB" : "Upper BB";
           const extLabel = isDown ? "Low" : "High";
-          const url = `${chartAppUrl.replace(/\/+$/, "")}/?symbol=${encodeURIComponent(h.symbol)}&tf=${encodeURIComponent(h.interval || els.interval.value || "1m")}`;
+          const url = buildChartUrl(h.symbol, h.interval || els.interval.value || "1m");
           return `
             <div class="hit-card ${dirClass}">
               <div class="hit-top">
@@ -521,7 +543,7 @@
             r.outsideBbPct > 0
               ? `${isDown ? "-" : "+"}${r.outsideBbPct.toFixed(2)}%`
               : "di dalam";
-          const url = `${chartAppUrl.replace(/\/+$/, "")}/?symbol=${encodeURIComponent(r.symbol)}&tf=${encodeURIComponent(r.interval || els.interval.value || "1m")}`;
+          const url = buildChartUrl(r.symbol, r.interval || els.interval.value || "1m");
           return `
             <tr>
               <td><a class="link-btn" href="${url}" target="_blank" rel="noopener">${r.symbol}</a></td>
@@ -531,6 +553,43 @@
               <td class="num">${outsideStr}</td>
               <td class="num">${fmtPrice(r.close)}</td>
             </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderSqueeze(items, tf) {
+      els.sqTotal.textContent = items.length;
+      if (!items.length) {
+        els.sqContainer.innerHTML =
+          '<div class="card empty">Belum ada koin yang cocok dengan filter BB Squeeze ini. Coba turunkan "Susut dari Puncak" atau naikkan "Max BBW".</div>';
+        return;
+      }
+      els.sqContainer.innerHTML = items
+        .map((it) => {
+          const badge = it.isRounding ? "MEMBULAT" : "MENYEMPIT";
+          const badgeClass = it.isRounding ? "down" : "sq";
+          const chgSign = it.changePct > 0 ? "+" : "";
+          const url = buildChartUrl(it.symbol, tf);
+          return `
+            <div class="hit-card ${it.isRounding ? "down" : "sq"}">
+              <div class="hit-top">
+                <span class="sym">${it.symbol}</span>
+                <span class="pill ${badgeClass}">${badge}</span>
+              </div>
+              <div class="stats">
+                <div class="stat-box"><span>BBW Sekarang</span><b>${it.bbwPct.toFixed(1)}%</b></div>
+                <div class="stat-box"><span>Susut Puncak</span><b>-${it.shrinkFromPeakPct.toFixed(0)}%</b></div>
+                <div class="stat-box"><span>Tren 30C</span><b>${chgSign}${it.changePct.toFixed(1)}%</b></div>
+                <div class="stat-box"><span>Harga</span><b>${fmtPrice(it.price)}</b></div>
+                <div class="stat-box"><span>Lower BB</span><b>${fmtPrice(it.lowerBb)}</b></div>
+                <div class="stat-box"><span>Upper BB</span><b>${fmtPrice(it.upperBb)}</b></div>
+              </div>
+              <div class="hit-foot">
+                <span>Jarak ke L-BB: ${it.distToLowerPct.toFixed(1)}%</span>
+                <a class="link-btn" href="${url}" target="_blank" rel="noopener">Buka Chart ${tf.toUpperCase()} →</a>
+              </div>
+            </div>
           `;
         })
         .join("");
@@ -567,7 +626,7 @@
           `[${(data.interval || cfg.interval).toUpperCase()}] Scan ${data.scannedAt} WIB • ${data.scannedCount} pair • ${data.durationMs}ms`;
         els.tgInfo.textContent = data.telegramConfigured
           ? "Telegram: Siap"
-          : "Telegram: Belum diset di Vercel Env";
+          : "Telegram: Belum diset";
         setStatus("Live", "live");
       } catch (err) {
         setStatus("Error", "err");
@@ -578,35 +637,78 @@
       }
     }
 
-    function resetAutoTimer() {
-      if (autoTimer) clearInterval(autoTimer);
-      const ms = Number(els.autoRefresh.value);
-      if (ms > 0) {
-        autoTimer = setInterval(runScan, ms);
+    async function runSqueezeScan() {
+      if (sqScanning) return;
+      sqScanning = true;
+      els.sqScanBtn.disabled = true;
+      setStatus("Squeeze...", "live");
+      updateSqCronPreview();
+
+      const tf = els.sqInterval.value || "1d";
+      const params = new URLSearchParams({
+        interval: tf,
+        trend: els.sqTrend.value || "down",
+        minShrinkPct: els.sqMinShrink.value || "25",
+        maxBbwPct: els.sqMaxBbw.value || "45",
+        bbStd: els.sqBbStd.value || "2.0",
+        minVol24h: els.sqMinVol.value || "2000000",
+      });
+
+      try {
+        const res = await fetch(`/api/squeeze?${params.toString()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "API error");
+        if (data.appUrl) chartAppUrl = data.appUrl;
+
+        renderSqueeze(data.items || [], tf);
+        els.sqMetaInfo.textContent =
+          `[${tf.toUpperCase()}] Scan ${data.scannedAt} WIB • ${data.scannedCount} pair • ${data.durationMs}ms`;
+        els.sqCountInfo.textContent = `${data.totalMatches} cocok`;
+        setStatus("Live", "live");
+      } catch (err) {
+        setStatus("Error", "err");
+        els.sqMetaInfo.textContent = `Gagal scan: ${err.message}`;
+      } finally {
+        sqScanning = false;
+        els.sqScanBtn.disabled = false;
       }
     }
 
-    // Event listeners
+    function switchTab(which) {
+      const isWick = which === "wick";
+      els.tabWick.classList.toggle("active", isWick);
+      els.tabSqueeze.classList.toggle("active", !isWick);
+      els.panelWick.classList.toggle("hidden", !isWick);
+      els.panelSqueeze.classList.toggle("hidden", isWick);
+      if (!isWick && els.sqContainer.querySelector(".empty") && !sqScanning) {
+        runSqueezeScan();
+      }
+    }
+
+    function resetAutoTimer() {
+      if (autoTimer) clearInterval(autoTimer);
+      const ms = Number(els.autoRefresh.value);
+      if (ms > 0) autoTimer = setInterval(runScan, ms);
+    }
+
+    els.tabWick.addEventListener("click", () => switchTab("wick"));
+    els.tabSqueeze.addEventListener("click", () => switchTab("squeeze"));
     els.scanBtn.addEventListener("click", runScan);
-    [
-      els.interval,
-      els.enableDown,
-      els.enableUp,
-      els.bbStd,
-      els.minMovePct,
-      els.minAbsZ,
-      els.minOutsideBbPct,
-      els.topN,
-    ].forEach((el) => el.addEventListener("change", saveCfg));
+    els.sqScanBtn.addEventListener("click", runSqueezeScan);
+
+    [els.interval, els.enableDown, els.enableUp, els.bbStd, els.minMovePct, els.minAbsZ, els.minOutsideBbPct, els.topN]
+      .forEach((el) => el.addEventListener("change", saveCfg));
+    [els.sqInterval, els.sqTrend, els.sqMinShrink, els.sqMaxBbw, els.sqBbStd, els.sqMinVol]
+      .forEach((el) => el.addEventListener("change", updateSqCronPreview));
 
     els.autoRefresh.addEventListener("change", () => {
       saveCfg();
       resetAutoTimer();
     });
 
-    // Init
     loadCfg();
     updateCronPreview(readCfg());
+    updateSqCronPreview();
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
